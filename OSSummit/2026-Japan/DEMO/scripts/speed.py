@@ -72,7 +72,9 @@ def enter(t="↵ Enter で実行 / press Enter to run"):
 
 def ask(folder):
     t0 = time.perf_counter()
-    r = subprocess.run(["claude", "-p", "--model", MODEL, "--output-format", "json", ASK],
+    # --strict-mcp-config: no MCP servers or claude.ai connectors. A connector that connects late drops about 2,000 tokens
+    # from one call and not the next (seen in a rehearsal, 2026-12-04), so the empty-folder baseline would not hold.
+    r = subprocess.run(["claude", "-p", "--strict-mcp-config", "--model", MODEL, "--output-format", "json", ASK],
                        cwd=os.path.join(D, folder), stdin=subprocess.DEVNULL, capture_output=True, text=True)
     sec = time.perf_counter() - t0
     try:
@@ -404,7 +406,7 @@ def demo_save():
     ASK_B = "Which goose version did this project test with? Reply with only the version number."
 
     def skill_trace(folder):   # per request: instruction tokens, tools used; Skill is the only tool allowed
-        cmd = ["claude", "-p", "--model", MODEL, "--output-format", "stream-json", "--verbose",
+        cmd = ["claude", "-p", "--strict-mcp-config", "--model", MODEL, "--output-format", "stream-json", "--verbose",
                "--allowedTools", "Skill", "--", ASK_B]
         r = subprocess.run(cmd, cwd=os.path.join(D, folder), stdin=subprocess.DEVNULL, capture_output=True, text=True)
         reqs, order, answer = {}, [], ""
@@ -592,7 +594,7 @@ WORDS = re.compile(r"\b(SAKURA|FUJI|NONE)\b")
 
 def ask_words(folder, settings=None):
     """Like ask(), but returns every secret word in the reply and can pass a settings file (or-to-and.json: claude-md-and-agents-md)."""
-    cmd = ["claude", "-p", "--model", MODEL, "--output-format", "json"] + (["--settings", settings] if settings else []) + [ASK]
+    cmd = ["claude", "-p", "--strict-mcp-config", "--model", MODEL, "--output-format", "json"] + (["--settings", settings] if settings else []) + [ASK]
     r = subprocess.run(cmd, cwd=os.path.join(D, folder), stdin=subprocess.DEVNULL, capture_output=True, text=True)
     try:
         d = json.loads(r.stdout)

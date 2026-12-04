@@ -131,6 +131,8 @@ is shown as is and not retried.
 | python3, bash | macOS defaults | bash 3.2 works |
 
 Claude Code uses `haiku` by default. What gets loaded is decided by the agent, not the model, so a small fast model is enough.
+It runs with `--strict-mcp-config`, so MCP servers and claude.ai connectors are left out. A connector that connects late
+drops its tool list from one call and not the next (about 2,000 tokens), and the empty-folder baseline would no longer hold.
 
 OpenCode's tool definitions are long, and the local model took 11 to 20 seconds per answer with them. The demo agent
 `ask` turns every tool off, which brings it to 2 to 5 seconds. Instruction files load the same way with or without it,

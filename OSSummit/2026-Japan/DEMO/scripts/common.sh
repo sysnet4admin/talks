@@ -42,7 +42,8 @@ ask_agent() {
   local agent="$1" dir="$2" out
   case "$agent" in
     claude)
-      out=$(cd "$dir" && ${TO[@]+"${TO[@]}"} claude -p --model "$CLAUDE_MODEL" --output-format json "$ASK" < /dev/null 2>/dev/null)
+      # --strict-mcp-config: no MCP servers or claude.ai connectors, so every call carries the same prompt (see speed.py ask())
+      out=$(cd "$dir" && ${TO[@]+"${TO[@]}"} claude -p --strict-mcp-config --model "$CLAUDE_MODEL" --output-format json "$ASK" < /dev/null 2>/dev/null)
       printf '%s' "$out" | python3 -c '
 import json, re, sys
 try: d = json.loads(sys.stdin.read() or "{}")
