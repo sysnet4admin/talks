@@ -70,12 +70,20 @@ def enter(t="↵ Enter で実行 / press Enter to run"):
     print()
 
 
+def in_dir(folder):
+    """Run in the folder the way a shell `cd` does: cwd and PWD both point there. With cwd alone PWD still names the
+    scripts folder, Claude Code builds a slightly different prompt (32 tokens), and haiku then often missed the
+    Japanese secret word in 4-ja (3 of 4 NONE, rehearsal 2026-12-04). With PWD set it answered SAKURA every time."""
+    p = os.path.join(D, folder)
+    return {"cwd": p, "env": dict(os.environ, PWD=p)}
+
+
 def ask(folder):
     t0 = time.perf_counter()
     # --strict-mcp-config: no MCP servers or claude.ai connectors. A connector that connects late drops about 2,000 tokens
     # from one call and not the next (seen in a rehearsal, 2026-12-04), so the empty-folder baseline would not hold.
     r = subprocess.run(["claude", "-p", "--strict-mcp-config", "--model", MODEL, "--output-format", "json", ASK],
-                       cwd=os.path.join(D, folder), stdin=subprocess.DEVNULL, capture_output=True, text=True)
+                       **in_dir(folder), stdin=subprocess.DEVNULL, capture_output=True, text=True)
     sec = time.perf_counter() - t0
     try:
         d = json.loads(r.stdout)
@@ -408,7 +416,7 @@ def demo_save():
     def skill_trace(folder):   # per request: instruction tokens, tools used; Skill is the only tool allowed
         cmd = ["claude", "-p", "--strict-mcp-config", "--model", MODEL, "--output-format", "stream-json", "--verbose",
                "--allowedTools", "Skill", "--", ASK_B]
-        r = subprocess.run(cmd, cwd=os.path.join(D, folder), stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        r = subprocess.run(cmd, **in_dir(folder), stdin=subprocess.DEVNULL, capture_output=True, text=True)
         reqs, order, answer = {}, [], ""
         for line in r.stdout.splitlines():
             try:
@@ -595,7 +603,7 @@ WORDS = re.compile(r"\b(SAKURA|FUJI|NONE)\b")
 def ask_words(folder, settings=None):
     """Like ask(), but returns every secret word in the reply and can pass a settings file (or-to-and.json: claude-md-and-agents-md)."""
     cmd = ["claude", "-p", "--strict-mcp-config", "--model", MODEL, "--output-format", "json"] + (["--settings", settings] if settings else []) + [ASK]
-    r = subprocess.run(cmd, cwd=os.path.join(D, folder), stdin=subprocess.DEVNULL, capture_output=True, text=True)
+    r = subprocess.run(cmd, **in_dir(folder), stdin=subprocess.DEVNULL, capture_output=True, text=True)
     try:
         d = json.loads(r.stdout)
         u = d.get("usage", {})
