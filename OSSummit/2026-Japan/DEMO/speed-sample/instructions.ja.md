@@ -144,4 +144,4 @@ AGENTS.md だけのフォルダは反復ごとに 2 回測定します。この 
 | `config/opencode.json` | OpenCode の設定: ローカルモデルと、ツールなしのデモ用エージェント `ask` |
 
 この発表の基になった測定研究(Claude Code で 210 回、OpenCode で 80 回の実行)は
-https://github.com/sysnet4admin/Research/tree/main/agents-md-migration にあります。
+https://github.com/sysnet4admin/Research/tree/main/agentic-ai/agents-md-migration にあります。

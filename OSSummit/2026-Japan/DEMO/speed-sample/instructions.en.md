@@ -144,4 +144,4 @@ versions. Check each agent's documentation: [Claude Code](https://code.claude.co
 | `config/opencode.json` | OpenCode settings: the local model and the no-tool demo agent `ask` |
 
 The measurement study behind the talk (210 runs on Claude Code, 80 runs on OpenCode) is at
-https://github.com/sysnet4admin/Research/tree/main/agents-md-migration.
+https://github.com/sysnet4admin/Research/tree/main/agentic-ai/agents-md-migration.

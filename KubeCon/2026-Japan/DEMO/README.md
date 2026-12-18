@@ -31,7 +31,7 @@ The heart of the tooling is a single **ingress2gateway** command. Everything els
 > Why NGF: across seven implementations we measured, the **smoothest first path coming from
 > ingress-nginx** was NGF, the same NGINX engine. For the full comparison see the companion
 > session "The Gateway Readiness Score" and
-> https://github.com/sysnet4admin/Research/tree/main/gateway-PoC.
+> https://github.com/sysnet4admin/Research/tree/main/cloud-native/gateway-poc.
 
 ## Run
 
